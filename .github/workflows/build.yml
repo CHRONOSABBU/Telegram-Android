@@ -11,10 +11,19 @@ jobs:
           java-version: '17'
       - name: Build APK
         run: |
-          cd TMessagesProj
-          chmod +x gradlew
-          ./gradlew assembleRelease
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleRelease --no-daemon
+          elif [ -f TMessagesProj/gradlew ]; then
+            cd TMessagesProj
+            chmod +x gradlew
+            ./gradlew assembleRelease --no-daemon
+          else
+            echo "gradlew not found!"; find . -maxdepth 3 -name gradlew; exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: telegram-apk
-          path: TMessagesProj/build/outputs/apk/release/*.apk
+          path: |
+            **/build/outputs/apk/release/*.apk
+            **/build/outputs/apk/debug/*.apk
