@@ -4,26 +4,26 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Init submodules (fallback)
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --recursive
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
       - name: Build APK
         run: |
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew assembleRelease --no-daemon
-          elif [ -f TMessagesProj/gradlew ]; then
-            cd TMessagesProj
-            chmod +x gradlew
-            ./gradlew assembleRelease --no-daemon
-          else
-            echo "gradlew not found!"; find . -maxdepth 3 -name gradlew; exit 1
-          fi
+          chmod +x gradlew
+          ./gradlew :TMessagesProj:assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: telegram-apk
           path: |
-            **/build/outputs/apk/release/*.apk
-            **/build/outputs/apk/debug/*.apk
+            TMessagesProj/build/outputs/apk/release/*.apk
+            TMessagesProj/build/outputs/apk/debug/*.apk
